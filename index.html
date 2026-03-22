@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casino Night</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Roboto+Mono:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS Variables & Theme ===== */
+:root {
+  --bg: #0a0a1a;
+  --card: #1a1a2e;
+  --card-border: #2a2a4e;
+  --gold: #ffd700;
+  --red: #e74c3c;
+  --green: #2ecc71;
+  --blue: #3498db;
+  --text: #f0f0f0;
+  --text-dim: #888;
+  --team1: #ffd700;
+  --team2: #e74c3c;
+  --team3: #2ecc71;
+  --team4: #3498db;
+  --font-heading: 'Playfair Display', serif;
+  --font-mono: 'Roboto Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-size: 16px;
+}
+input, select {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  background: #111;
+  color: var(--text);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+select { cursor: pointer; }
+
+#app {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0; left: 0;
+}
+.screen.active { display: flex; }
+
+/* ===== Menu Screen ===== */
+.menu-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a1a 70%);
+}
+.menu-title {
+  font-family: var(--font-heading);
+  font-size: 64px;
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(255,215,0,0.3);
+  text-align: center;
+}
+.menu-subtitle {
+  font-size: 18px;
+  color: var(--text-dim);
+  margin-top: -20px;
+}
+.menu-cards {
+  display: flex;
+  gap: 32px;
+}
+.menu-card {
+  width: 320px;
+  height: 240px;
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.menu-card:hover {
+  border-color: var(--gold);
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgba(255,215,0,0.15);
+}
+.menu-card-icon { font-size: 48px; }
+.menu-card-title {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  color: var(--gold);
+  text-align: center;
+}
+.menu-card-desc {
+  font-size: 14px;
+  color: var(--text-dim);
+  text-align: center;
+  padding: 0 20px;
+}
+.menu-resume {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--card-border);
+  padding: 12px 24px;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+.menu-resume:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ===== Team Setup Screen ===== */
+.setup-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a1a 70%);
+}
+.setup-title {
+  font-family: var(--font-heading);
+  font-size: 48px;
+  color: var(--gold);
+}
+.setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 500px;
+}
+.setup-team {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.setup-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  color: #000;
+  flex-shrink: 0;
+}
+.setup-team input {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 18px;
+}
+.setup-rounds {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-dim);
+  justify-content: center;
+}
+.setup-rounds input {
+  width: 60px;
+  text-align: center;
+  font-size: 18px;
+}
+.btn-start {
+  background: var(--gold);
+  color: #000;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  padding: 16px 48px;
+  border-radius: 12px;
+  transition: all 0.3s;
+}
+.btn-start:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(255,215,0,0.3); }
+.btn-back {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--card-border);
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+.btn-back:hover { border-color: var(--text); color: var(--text); }
+
+/* ===== Game Layout ===== */
+.game-screen {
+  flex-direction: column;
+}
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: #111;
+  border-bottom: 1px solid var(--card-border);
+  flex-shrink: 0;
+}
+.game-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.game-round {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--gold);
+}
+.game-title-text {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  color: var(--text);
+}
+.game-phase {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-dim);
+  background: var(--card);
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+.game-header-btns {
+  display: flex;
+  gap: 8px;
+}
+.btn-sm {
+  background: var(--card);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  border: 1px solid var(--card-border);
+  transition: all 0.2s;
+}
+.btn-sm:hover { border-color: var(--gold); color: var(--gold); }
+.btn-gold {
+  background: var(--gold);
+  color: #000;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.btn-gold:hover { transform: scale(1.05); }
+.btn-gold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.game-body {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  flex: 1;
+  overflow: hidden;
+}
+.game-main {
+  padding: 20px;
+  overflow-y: auto;
+}
+.game-sidebar {
+  background: #111;
+  border-left: 1px solid var(--card-border);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+/* ===== Leaderboard ===== */
+.leaderboard-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.lb-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  background: var(--card);
+  transition: all 0.5s ease;
+}
+.lb-rank {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  width: 28px;
+  text-align: center;
+}
+.lb-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.lb-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lb-cash {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--gold);
+}
+
+/* ===== Power/Trump Cards Sidebar ===== */
+.cards-section-title {
+  font-size: 14px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.cards-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 2px 0;
+}
+.cards-row .val { font-family: var(--font-mono); color: var(--gold); }
+
+/* ===== Stocks Grid ===== */
+.stocks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stock-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.stock-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+.stock-type-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.stock-type-safe { background: #2ecc7133; color: var(--green); }
+.stock-type-moderate { background: #3498db33; color: var(--blue); }
+.stock-type-risky { background: #e74c3c33; color: var(--red); }
+.stock-type-chaotic { background: #9b59b633; color: #9b59b6; }
+.stock-price {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+}
+.stock-change {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.stock-change.up { color: var(--green); }
+.stock-change.down { color: var(--red); }
+.stock-change.flat { color: var(--text-dim); }
+.stock-sparkline {
+  width: 100%;
+  height: 40px;
+}
+.stock-roll-btn {
+  background: var(--gold);
+  color: #000;
+  font-weight: 700;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.stock-roll-btn:hover { transform: scale(1.05); }
+.stock-roll-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.stock-roll-result {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+/* ===== Investment Phase ===== */
+.invest-section {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.invest-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.invest-tab {
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  background: #111;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.invest-tab.active {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.invest-tab.confirmed {
+  background: #2ecc7122;
+  color: var(--green);
+  border-color: var(--green);
+}
+.invest-form {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.invest-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.invest-field label {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.invest-field select, .invest-field input {
+  min-width: 120px;
+}
+.btn-add {
+  background: var(--gold);
+  color: #000;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+.invest-orders {
+  margin-top: 12px;
+}
+.order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #111;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.order-row .remove-order {
+  background: none;
+  color: var(--red);
+  font-size: 18px;
+  padding: 0 4px;
+}
+.team-cash-display {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+.team-cash-val {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 18px;
+}
+.invest-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  justify-content: space-between;
+}
+
+/* ===== Dice Animation ===== */
+.dice-container {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  margin: 8px 0;
+}
+.die {
+  width: 52px;
+  height: 52px;
+  background: white;
+  border-radius: 10px;
+  display: grid;
+  grid-template-rows: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 8px;
+  gap: 2px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+.die.rolling {
+  animation: diceShake 0.1s infinite;
+}
+@keyframes diceShake {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(10deg) scale(1.1); }
+  50% { transform: rotate(-10deg) scale(1); }
+  75% { transform: rotate(5deg) scale(1.1); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+.dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: transparent;
+}
+.dot.filled { background: #222; }
+.dice-sum {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* ===== Resolution Phase ===== */
+.resolution-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.resolution-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.resolution-team-name {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.resolution-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 4px 0;
+  border-bottom: 1px solid #ffffff0a;
+}
+.resolution-total {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px solid var(--card-border);
+}
+
+/* ===== Heist Game ===== */
+.heist-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.heist-team-card {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.3s;
+}
+.heist-team-name {
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+.heist-team-cash {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.heist-action-badge {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: #333;
+  color: var(--text-dim);
+}
+.heist-action-badge.set {
+  background: #2ecc7122;
+  color: var(--green);
+}
+.heist-action-badge.revealed {
+  font-size: 16px;
+  font-weight: 700;
+}
+.heist-set-btn {
+  background: var(--gold);
+  color: #000;
+  font-weight: 700;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.92);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--card);
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  padding: 32px;
+  min-width: 400px;
+  max-width: 600px;
+}
+.modal-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  color: var(--gold);
+  margin-bottom: 20px;
+  text-align: center;
+}
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.modal-field label {
+  font-size: 14px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.modal-field select, .modal-field input {
+  padding: 10px 14px;
+  font-size: 16px;
+  width: 100%;
+}
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* ===== Chaos Event Overlay ===== */
+.chaos-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  animation: chaosFlash 0.5s ease;
+}
+.chaos-overlay.active { display: flex; }
+.chaos-overlay.crash { background: rgba(231,76,60,0.9); }
+.chaos-overlay.bull { background: rgba(46,204,113,0.9); }
+.chaos-overlay.neutral { background: rgba(52,152,219,0.9); }
+.chaos-text {
+  font-family: var(--font-heading);
+  font-size: 72px;
+  color: white;
+  text-shadow: 0 0 40px rgba(0,0,0,0.5);
+  animation: chaosShake 0.5s ease;
+}
+.chaos-desc {
+  font-size: 28px;
+  color: white;
+}
+@keyframes chaosFlash {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes chaosShake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+/* ===== Game Over ===== */
+.gameover-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a1a 70%);
+}
+.gameover-title {
+  font-family: var(--font-heading);
+  font-size: 56px;
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(255,215,0,0.3);
+}
+.podium {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+}
+.podium-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.podium-bar {
+  width: 120px;
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 16px;
+}
+.podium-rank {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  color: #000;
+}
+.podium-name {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  text-align: center;
+}
+.podium-cash {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ===== Fullscreen Button ===== */
+.btn-fullscreen {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  background: var(--card);
+  color: var(--text-dim);
+  border: 1px solid var(--card-border);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  z-index: 50;
+}
+.btn-fullscreen:hover { color: var(--gold); border-color: var(--gold); }
+
+/* ===== Card Flip ===== */
+.flip-card {
+  perspective: 1000px;
+}
+.flip-card-inner {
+  transition: transform 0.8s;
+  transform-style: preserve-3d;
+}
+.flip-card-inner.flipped {
+  transform: rotateY(180deg);
+}
+.flip-card-front, .flip-card-back {
+  backface-visibility: hidden;
+}
+.flip-card-back {
+  transform: rotateY(180deg);
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+}
+
+/* ===== Chaos Dropdown ===== */
+.chaos-dropdown {
+  position: relative;
+}
+.chaos-menu {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  background: var(--card);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 8px 0;
+  min-width: 220px;
+  z-index: 50;
+  margin-bottom: 4px;
+}
+.chaos-menu.open { display: block; }
+.chaos-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 16px;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.chaos-menu-item:hover {
+  background: var(--gold);
+  color: #000;
+}
+
+/* ===== Power Card Modal ===== */
+.power-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.power-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #111;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  color: var(--text);
+  width: 100%;
+}
+.power-option:hover { border-color: var(--gold); }
+.power-option .power-name { font-weight: 700; }
+.power-option .power-desc { font-size: 12px; color: var(--text-dim); }
+
+/* ===== Bottom Bar ===== */
+.game-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: #111;
+  border-top: 1px solid var(--card-border);
+  flex-shrink: 0;
+}
+
+/* ===== Setup Upload ===== */
+.setup-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+  border: 1px dashed var(--card-border);
+  border-radius: 12px;
+  width: 500px;
+}
+.setup-upload input[type="file"] {
+  color: var(--text-dim);
+}
+
+/* ===== News Card Phase ===== */
+.news-card-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 32px;
+  text-align: center;
+}
+.news-card-box {
+  background: linear-gradient(135deg, #2a1a0a 0%, #1a1a2e 100%);
+  border: 3px solid var(--gold);
+  border-radius: 20px;
+  padding: 48px 64px;
+  max-width: 700px;
+  box-shadow: 0 0 60px rgba(255,215,0,0.15);
+  animation: newsCardIn 0.6s ease;
+}
+@keyframes newsCardIn {
+  0% { transform: scale(0.5) rotateY(90deg); opacity: 0; }
+  100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+}
+.news-card-label {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.news-card-text {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  color: var(--text);
+  line-height: 1.4;
+}
+.news-card-count {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+/* ===== Powers Phase ===== */
+.powers-phase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-top: 40px;
+}
+.powers-phase-title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  color: var(--gold);
+}
+.powers-phase-desc {
+  color: var(--text-dim);
+  font-size: 16px;
+  text-align: center;
+  max-width: 600px;
+}
+.powers-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 800px;
+}
+.powers-team-card {
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.powers-team-card .team-label {
+  font-family: var(--font-heading);
+  font-size: 20px;
+}
+.powers-team-card .powers-used {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.powers-team-card .powers-used span {
+  color: var(--gold);
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Menu Screen -->
+  <div id="screen-menu" class="screen menu-screen active">
+    <div class="menu-title">CASINO NIGHT</div>
+    <div class="menu-subtitle">Select a game to begin</div>
+    <div class="menu-cards">
+      <div class="menu-card" onclick="selectGame('market')">
+        <div class="menu-card-icon">📈</div>
+        <div class="menu-card-title">The Market Game</div>
+        <div class="menu-card-desc">Wall Street stock trading with dice rolls, options, and power cards</div>
+      </div>
+      <div class="menu-card" onclick="selectGame('heist')">
+        <div class="menu-card-icon">🎭</div>
+        <div class="menu-card-title">The Heist of Nottingham</div>
+        <div class="menu-card-desc">Steal, defend, and outsmart rival teams each round</div>
+      </div>
+    </div>
+    <button class="menu-resume" id="btn-resume" style="display:none" onclick="resumeGame()">Resume Saved Game</button>
+  </div>
+
+  <!-- Team Setup Screen -->
+  <div id="screen-setup" class="screen setup-screen">
+    <button class="btn-back" onclick="showScreen('menu')">← Back</button>
+    <div class="setup-title" id="setup-title">Team Setup</div>
+    <div class="setup-form">
+      <div class="setup-team"><div class="setup-badge" style="background:var(--team1)">1</div><input id="team-name-0" placeholder="Team 1 name" maxlength="20"></div>
+      <div class="setup-team"><div class="setup-badge" style="background:var(--team2)">2</div><input id="team-name-1" placeholder="Team 2 name" maxlength="20"></div>
+      <div class="setup-team"><div class="setup-badge" style="background:var(--team3)">3</div><input id="team-name-2" placeholder="Team 3 name" maxlength="20"></div>
+      <div class="setup-team"><div class="setup-badge" style="background:var(--team4)">4</div><input id="team-name-3" placeholder="Team 4 name" maxlength="20"></div>
+    </div>
+    <div class="setup-rounds">
+      <span>Rounds:</span>
+      <input type="number" id="round-count" value="6" min="1" max="20">
+    </div>
+    <div class="setup-upload" id="setup-upload" style="display:none">
+      <label style="color:var(--text-dim);font-size:14px">Upload News Cards (.txt — one card per line)</label>
+      <input type="file" id="news-file" accept=".txt,.text" style="margin-top:6px">
+      <div id="news-preview" style="margin-top:8px;font-size:13px;color:var(--text-dim)"></div>
+    </div>
+    <button class="btn-start" onclick="startGame()">START GAME</button>
+  </div>
+
+  <!-- Market Game Screen -->
+  <div id="screen-market" class="screen game-screen">
+    <div class="game-header">
+      <div class="game-header-left">
+        <span class="game-round" id="market-round">ROUND 1 / 6</span>
+        <span class="game-title-text">THE MARKET GAME</span>
+        <span class="game-phase" id="market-phase">INVESTMENT PHASE</span>
+      </div>
+      <div class="game-header-btns">
+        <div class="chaos-dropdown">
+          <button class="btn-sm" onclick="toggleChaosMenu('market')">⚡ Chaos Event</button>
+          <div class="chaos-menu" id="market-chaos-menu">
+            <button class="chaos-menu-item" onclick="triggerMarketChaos('crash')">💥 Market Crash (-40%)</button>
+            <button class="chaos-menu-item" onclick="triggerMarketChaos('bull')">🚀 Bull Run (+20%)</button>
+          </div>
+        </div>
+        <button class="btn-sm" onclick="showScreen('menu')">☰ Menu</button>
+      </div>
+    </div>
+    <div class="game-body">
+      <div class="game-main" id="market-main"></div>
+      <div class="game-sidebar" id="market-sidebar"></div>
+    </div>
+    <div class="game-bottom">
+      <button class="btn-sm" id="market-prev-btn" onclick="marketPrevPhase()" style="visibility:hidden">← Previous</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn-gold" id="market-next-btn" onclick="marketNextPhase()">Next Phase →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heist Game Screen -->
+  <div id="screen-heist" class="screen game-screen">
+    <div class="game-header">
+      <div class="game-header-left">
+        <span class="game-round" id="heist-round">ROUND 1 / 6</span>
+        <span class="game-title-text">THE HEIST OF NOTTINGHAM</span>
+        <span class="game-phase" id="heist-phase">STRATEGY PHASE</span>
+      </div>
+      <div class="game-header-btns">
+        <div class="chaos-dropdown">
+          <button class="btn-sm" onclick="toggleChaosMenu('heist')">⚡ Chaos Event</button>
+          <div class="chaos-menu" id="heist-chaos-menu">
+            <button class="chaos-menu-item" onclick="triggerHeistChaos('double')">⚡ Double Trouble</button>
+            <button class="chaos-menu-item" onclick="triggerHeistChaos('audit')">📋 Audit (Richest -$500)</button>
+            <button class="chaos-menu-item" onclick="triggerHeistChaos('underdog')">🌟 Underdog Boost (+$500)</button>
+            <button class="chaos-menu-item" onclick="triggerHeistChaos('tariff')">💸 Tariff (All -$500)</button>
+            <button class="chaos-menu-item" onclick="triggerHeistChaos('grant')">🎁 Grant (All +$300)</button>
+          </div>
+        </div>
+        <button class="btn-sm" onclick="showScreen('menu')">☰ Menu</button>
+      </div>
+    </div>
+    <div class="game-body">
+      <div class="game-main" id="heist-main"></div>
+      <div class="game-sidebar" id="heist-sidebar"></div>
+    </div>
+    <div class="game-bottom">
+      <div></div>
+      <button class="btn-gold" id="heist-action-btn" onclick="heistAction()">REVEAL ALL</button>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="screen-gameover" class="screen gameover-screen">
+    <div class="gameover-title">GAME OVER</div>
+    <div class="podium" id="podium"></div>
+    <button class="btn-start" onclick="showScreen('menu');clearSave();">Back to Menu</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+
+  <!-- Chaos Overlay -->
+  <div class="chaos-overlay" id="chaos-overlay" onclick="this.classList.remove('active')">
+    <div class="chaos-text" id="chaos-title"></div>
+    <div class="chaos-desc" id="chaos-desc"></div>
+    <div style="font-size:16px;color:rgba(255,255,255,0.6);margin-top:20px">Click anywhere to continue</div>
+  </div>
+
+  <button class="btn-fullscreen" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+</div>
+
+<script>
+// ===== CONSTANTS =====
+const TEAM_COLORS = ['var(--team1)', 'var(--team2)', 'var(--team3)', 'var(--team4)'];
+const TEAM_COLOR_HEX = ['#ffd700', '#e74c3c', '#2ecc71', '#3498db'];
+
+const STOCKS = [
+  { name: 'Tesla', ticker: 'TSLA', type: 'risky' },
+  { name: 'ExxonMobil', ticker: 'XOM', type: 'moderate' },
+  { name: 'Bitcoin', ticker: 'BTC', type: 'chaotic' },
+  { name: 'Google', ticker: 'GOOG', type: 'safe' },
+  { name: 'Robinhood', ticker: 'HOOD', type: 'moderate' },
+  { name: 'Sandisk', ticker: 'SNDK', type: 'chaotic' },
+  { name: 'Apple', ticker: 'AAPL', type: 'safe' },
+  { name: 'Hims & Hers', ticker: 'HIMS', type: 'risky' },
+];
+
+const CHANGE_TABLES = {
+  safe:     { 2:-15, 3:-10, 4:-10, 5:-5,  6:-5,  7:0, 8:5,   9:5,   10:10, 11:10, 12:15 },
+  moderate: { 2:-25, 3:-15, 4:-15, 5:-10, 6:-10, 7:0, 8:10,  9:10,  10:15, 11:15, 12:25 },
+  risky:    { 2:-40, 3:-30, 4:-30, 5:-20, 6:-20, 7:0, 8:20,  9:20,  10:30, 11:30, 12:40 },
+  chaotic:  { 2:-80, 3:-60, 4:-60, 5:-40, 6:-40, 7:0, 8:40,  9:40,  10:60, 11:60, 12:80 },
+};
+
+const HEIST_RISK_TABLE = { 2:-400, 3:-400, 4:-400, 5:-100, 6:-100, 7:0, 8:400, 9:400, 10:600, 11:600, 12:1000 };
+
+// ===== STATE =====
+let STATE = {
+  currentScreen: 'menu',
+  selectedGame: null,
+  teams: [
+    { name: 'Team 1' }, { name: 'Team 2' }, { name: 'Team 3' }, { name: 'Team 4' }
+  ],
+  maxRounds: 6,
+  market: null,
+  heist: null,
+};
+
+function initMarketState(newsCards) {
+  return {
+    round: 1,
+    phase: newsCards.length > 0 ? 'powers' : 'invest', // powers, news, invest, roll, resolve
+    stocks: STOCKS.map(s => ({ ...s, price: 100, priceHistory: [100], currentRoll: null, currentChange: null })),
+    teams: STATE.teams.map(t => ({
+      name: t.name,
+      cash: 10000,
+      cashHistory: [10000],
+      investments: [],
+      options: [],
+      powerCardsLeft: 2,
+      activeThisRound: [],
+      confirmed: false,
+      powersConfirmed: false,
+    })),
+    chaosActive: null,
+    newsCards: newsCards,        // array of strings
+    usedNewsCards: [],           // cards already drawn
+    currentNewsCard: null,       // card shown this round
+  };
+}
+
+function initHeistState() {
+  return {
+    round: 1,
+    phase: 'strategy', // strategy, reveal, resolve
+    teams: STATE.teams.map(t => ({
+      name: t.name,
+      cash: 2000,
+      cashHistory: [2000],
+      action: null,
+      safeUsesLeft: 2,
+      defendUsesLeft: 2,
+      trumpCardsLeft: 2,
+      activeTrump: null,
+      immunityActive: false,
+      revealed: false,
+    })),
+    chaosActive: null,
+    doubleTroubleActive: false,
+  };
+}
+
+// ===== SAVE/LOAD =====
+function saveState() {
+  try { localStorage.setItem('casinoNight', JSON.stringify(STATE)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('casinoNight');
+    if (s) { STATE = JSON.parse(s); return true; }
+  } catch(e) {}
+  return false;
+}
+
+function clearSave() {
+  localStorage.removeItem('casinoNight');
+  STATE.market = null;
+  STATE.heist = null;
+}
+
+// ===== SCREEN NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  STATE.currentScreen = id;
+  closeChaosMenus();
+}
+
+function selectGame(game) {
+  STATE.selectedGame = game;
+  document.getElementById('setup-title').textContent = game === 'market' ? 'The Market Game - Setup' : 'Heist of Nottingham - Setup';
+  document.getElementById('setup-upload').style.display = game === 'market' ? 'flex' : 'none';
+  showScreen('setup');
+}
+
+function resumeGame() {
+  if (STATE.market) { showScreen('market'); renderMarket(); }
+  else if (STATE.heist) { showScreen('heist'); renderHeist(); }
+}
+
+function startGame() {
+  for (let i = 0; i < 4; i++) {
+    const v = document.getElementById('team-name-' + i).value.trim();
+    STATE.teams[i].name = v || ('Team ' + (i + 1));
+  }
+  STATE.maxRounds = parseInt(document.getElementById('round-count').value) || 6;
+
+  if (STATE.selectedGame === 'market') {
+    const fileInput = document.getElementById('news-file');
+    if (fileInput.files.length > 0) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = e.target.result.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        STATE.market = initMarketState(lines);
+        STATE.heist = null;
+        showScreen('market');
+        renderMarket();
+        saveState();
+      };
+      reader.readAsText(fileInput.files[0]);
+      return; // async — will continue in onload
+    } else {
+      STATE.market = initMarketState([]);
+      STATE.heist = null;
+      showScreen('market');
+      renderMarket();
+    }
+  } else {
+    STATE.heist = initHeistState();
+    STATE.market = null;
+    showScreen('heist');
+    renderHeist();
+  }
+  saveState();
+}
+
+// ===== UTILITY =====
+function rollDie() { return Math.floor(Math.random() * 6) + 1; }
+function roll2d6() { return rollDie() + rollDie(); }
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+function pct(n) { return (n >= 0 ? '+' : '') + n + '%'; }
+
+function getDieDots(val) {
+  const patterns = {
+    1: [0,0,0,0,1,0,0,0,0],
+    2: [0,0,1,0,0,0,1,0,0],
+    3: [0,0,1,0,1,0,1,0,0],
+    4: [1,0,1,0,0,0,1,0,1],
+    5: [1,0,1,0,1,0,1,0,1],
+    6: [1,0,1,1,0,1,1,0,1],
+  };
+  return patterns[val] || patterns[1];
+}
+
+function renderDie(val, rolling) {
+  const dots = getDieDots(val);
+  return `<div class="die ${rolling ? 'rolling' : ''}">
+    ${dots.map(d => `<div class="dot ${d ? 'filled' : ''}"></div>`).join('')}
+  </div>`;
+}
+
+function drawSparkline(canvas, data, color) {
+  if (!canvas || data.length < 2) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = canvas.offsetWidth * 2;
+  const h = canvas.height = canvas.offsetHeight * 2;
+  ctx.clearRect(0, 0, w, h);
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  const step = w / (data.length - 1);
+  ctx.beginPath();
+  ctx.strokeStyle = color || (data[data.length-1] >= data[0] ? '#2ecc71' : '#e74c3c');
+  ctx.lineWidth = 3;
+  data.forEach((v, i) => {
+    const x = i * step;
+    const y = h - ((v - min) / range) * (h - 10) - 5;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+// ===== LEADERBOARD =====
+function renderLeaderboard(teams, containerId) {
+  const sorted = teams.map((t, i) => ({ ...t, idx: i })).sort((a, b) => b.cash - a.cash);
+  let html = '<div class="leaderboard-title">Leaderboard</div>';
+  sorted.forEach((t, rank) => {
+    html += `<div class="lb-entry">
+      <span class="lb-rank">${rank + 1}</span>
+      <span class="lb-dot" style="background:${TEAM_COLOR_HEX[t.idx]}"></span>
+      <span class="lb-name">${t.name}</span>
+      <span class="lb-cash">${fmt(t.cash)}</span>
+    </div>`;
+  });
+  return html;
+}
+
+// ===== MODAL =====
+function openModal(html) {
+  document.getElementById('modal-box').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+// ===== CHAOS MENUS =====
+function toggleChaosMenu(game) {
+  const menu = document.getElementById(game + '-chaos-menu');
+  menu.classList.toggle('open');
+}
+
+function closeChaosMenus() {
+  document.querySelectorAll('.chaos-menu').forEach(m => m.classList.remove('open'));
+}
+
+function showChaosOverlay(title, desc, type) {
+  const overlay = document.getElementById('chaos-overlay');
+  overlay.className = 'chaos-overlay active ' + type;
+  document.getElementById('chaos-title').textContent = title;
+  document.getElementById('chaos-desc').textContent = desc;
+}
+
+// ===== FULLSCREEN =====
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(()=>{});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+// ============================
+// ===== MARKET GAME ==========
+// ============================
+let marketActiveTeam = 0;
+
+function renderMarket() {
+  const m = STATE.market;
+  document.getElementById('market-round').textContent = `ROUND ${m.round} / ${STATE.maxRounds}`;
+  const phaseNames = {
+    powers: 'POWER CARDS PHASE',
+    news: 'NEWS CARD',
+    invest: 'INVESTMENT PHASE',
+    roll: 'DICE ROLL PHASE',
+    resolve: 'RESOLUTION PHASE'
+  };
+  document.getElementById('market-phase').textContent = phaseNames[m.phase];
+
+  if (m.phase === 'powers') renderMarketPowers();
+  else if (m.phase === 'news') renderMarketNews();
+  else if (m.phase === 'invest') renderMarketInvest();
+  else if (m.phase === 'roll') renderMarketRoll();
+  else if (m.phase === 'resolve') renderMarketResolve();
+
+  // Sidebar
+  let sidebar = renderLeaderboard(m.teams, 'market-sidebar');
+  sidebar += '<div style="margin-top:12px"><div class="cards-section-title">Power Cards</div>';
+  m.teams.forEach((t, i) => {
+    sidebar += `<div class="cards-row"><span style="color:${TEAM_COLOR_HEX[i]}">${t.name}</span><span class="val">${t.powerCardsLeft} left</span></div>`;
+  });
+  sidebar += '</div>';
+  if (m.newsCards.length > 0) {
+    const remaining = m.newsCards.length - m.usedNewsCards.length;
+    sidebar += `<div style="margin-top:12px"><div class="cards-section-title">News Cards</div>`;
+    sidebar += `<div class="cards-row"><span>Remaining</span><span class="val">${remaining} / ${m.newsCards.length}</span></div></div>`;
+  }
+  document.getElementById('market-sidebar').innerHTML = sidebar;
+
+  // Bottom buttons
+  const prevBtn = document.getElementById('market-prev-btn');
+  const nextBtn = document.getElementById('market-next-btn');
+  if (m.phase === 'powers') {
+    prevBtn.style.visibility = 'hidden';
+    const allPowersConfirmed = m.teams.every(t => t.powersConfirmed);
+    nextBtn.disabled = !allPowersConfirmed;
+    nextBtn.textContent = 'Draw News Card →';
+  } else if (m.phase === 'news') {
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.disabled = false;
+    nextBtn.textContent = 'Start Investing →';
+  } else if (m.phase === 'invest') {
+    prevBtn.style.visibility = 'hidden';
+    const allConfirmed = m.teams.every(t => t.confirmed);
+    nextBtn.disabled = !allConfirmed;
+    nextBtn.textContent = 'Roll Dice →';
+  } else if (m.phase === 'roll') {
+    prevBtn.style.visibility = 'visible';
+    const allRolled = m.stocks.every(s => s.currentRoll !== null);
+    nextBtn.disabled = !allRolled;
+    nextBtn.textContent = 'Show Results →';
+  } else {
+    prevBtn.style.visibility = 'hidden';
+    nextBtn.disabled = false;
+    nextBtn.textContent = m.round >= STATE.maxRounds ? 'End Game' : 'Next Round →';
+  }
+  saveState();
+}
+
+// ===== MARKET: POWERS PHASE (pre-news) =====
+function renderMarketPowers() {
+  const m = STATE.market;
+  let html = '<div class="powers-phase">';
+  html += '<div class="powers-phase-title">🃏 Power Cards Phase</div>';
+  html += '<div class="powers-phase-desc">Before the news card is revealed, each team can choose to use a power card. Decide now — blind!</div>';
+  html += '<div class="powers-team-grid">';
+
+  m.teams.forEach((t, i) => {
+    const borderColor = t.powersConfirmed ? TEAM_COLOR_HEX[i] : 'var(--card-border)';
+    html += `<div class="powers-team-card" style="border-color:${borderColor}">
+      <div class="team-label" style="color:${TEAM_COLOR_HEX[i]}">${t.name}</div>
+      <div style="font-family:var(--font-mono);font-size:14px;color:var(--text-dim)">Cash: ${fmt(t.cash)} | Cards: ${t.powerCardsLeft}</div>`;
+
+    if (t.activeThisRound.length > 0) {
+      t.activeThisRound.forEach(a => {
+        const labels = { insider: '👀 Insider Info', double: '💰 Double Down', hedge: '🛡️ Hedge', sabotage: '😈 Sabotage' };
+        html += `<div class="powers-used"><span>${labels[a.type] || a.type}</span></div>`;
+      });
+    }
+
+    if (t.powersConfirmed) {
+      html += `<div style="color:var(--green);font-weight:700">✓ Confirmed</div>`;
+      html += `<button class="btn-sm" onclick="reopenPowersForTeam(${i})">Change</button>`;
+    } else {
+      html += `<button class="btn-gold" onclick="openPowersPhaseModal(${i})" ${t.powerCardsLeft <= 0 ? 'disabled' : ''}>Use Power Card</button>`;
+      html += `<button class="btn-sm" onclick="confirmPowersTeam(${i})">Skip / Confirm</button>`;
+    }
+    html += '</div>';
+  });
+
+  html += '</div></div>';
+  document.getElementById('market-main').innerHTML = html;
+}
+
+function openPowersPhaseModal(teamIdx) {
+  const m = STATE.market;
+  const team = m.teams[teamIdx];
+  marketActiveTeam = teamIdx;
+
+  let html = `<div class="modal-title" style="color:${TEAM_COLOR_HEX[teamIdx]}">🃏 ${team.name} — Use Power Card</div>`;
+  html += '<div style="color:var(--text-dim);text-align:center;margin-bottom:16px">Choose a power BEFORE the news card is revealed</div>';
+  html += '<div class="power-options">';
+  html += `<button class="power-option" onclick="usePowerCardFromPowers('insider',${teamIdx})">
+    <div><div class="power-name">👀 Insider Info (-$200)</div><div class="power-desc">Pre-roll a stock to see if it goes up or down</div></div>
+  </button>`;
+  html += `<button class="power-option" onclick="usePowerCardFromPowers('double',${teamIdx})">
+    <div><div class="power-name">💰 Double Down</div><div class="power-desc">Reserve: double gains/losses on one stock you invest in later</div></div>
+  </button>`;
+  html += `<button class="power-option" onclick="usePowerCardFromPowers('hedge',${teamIdx})">
+    <div><div class="power-name">🛡️ Hedge</div><div class="power-desc">Reserve: cap losses at -10% on one stock you invest in later</div></div>
+  </button>`;
+  html += `<button class="power-option" onclick="usePowerCardFromPowers('sabotage',${teamIdx})">
+    <div><div class="power-name">😈 Sabotage</div><div class="power-desc">Reduce another team's gains by half this round</div></div>
+  </button>`;
+  html += '</div>';
+  html += '<div class="modal-actions"><button class="btn-sm" onclick="closeModal()">Cancel</button></div>';
+  openModal(html);
+}
+
+function usePowerCardFromPowers(type, teamIdx) {
+  const m = STATE.market;
+  const team = m.teams[teamIdx];
+  closeModal();
+
+  if (type === 'insider') {
+    if (team.cash < 200) { alert('Not enough cash!'); return; }
+    let html = `<div class="modal-title">👀 Insider Info</div>`;
+    html += `<div class="modal-field"><label>Which stock?</label><select id="insider-stock">
+      ${m.stocks.map((s, i) => `<option value="${i}">${s.ticker} - ${s.name}</option>`).join('')}
+    </select></div>`;
+    html += `<div class="modal-actions"><button class="btn-gold" onclick="doInsiderInfoFromPowers(${teamIdx})">Peek</button><button class="btn-sm" onclick="closeModal()">Cancel</button></div>`;
+    openModal(html);
+    return;
+  }
+
+  if (type === 'sabotage') {
+    let html = `<div class="modal-title">😈 Sabotage</div>`;
+    html += `<div class="modal-field"><label>Target team</label><select id="sabotage-target">
+      ${m.teams.filter((t, i) => i !== teamIdx).map((t, i) => {
+        const realIdx = i >= teamIdx ? i + 1 : i;
+        return `<option value="${realIdx}">${t.name}</option>`;
+      }).join('')}
+    </select></div>`;
+    html += `<div class="modal-actions"><button class="btn-gold" onclick="doSabotageFromPowers(${teamIdx})">Apply</button><button class="btn-sm" onclick="closeModal()">Cancel</button></div>`;
+    openModal(html);
+    return;
+  }
+
+  // Double Down and Hedge — reserve for later
+  team.activeThisRound.push({ type: type, reserved: true });
+  team.powerCardsLeft--;
+  renderMarket();
+}
+
+function doInsiderInfoFromPowers(teamIdx) {
+  const m = STATE.market;
+  const team = m.teams[teamIdx];
+  const stockIdx = parseInt(document.getElementById('insider-stock').value);
+  const d1 = rollDie(), d2 = rollDie();
+  const sum = d1 + d2;
+  const change = CHANGE_TABLES[m.stocks[stockIdx].type][sum];
+  team.cash -= 200;
+  team.powerCardsLeft--;
+  team.activeThisRound.push({ type: 'insider' });
+  const verdict = change > 0 ? '📈 GOOD (going UP)' : change < 0 ? '📉 BAD (going DOWN)' : '➡️ FLAT (no change)';
+  closeModal();
+  openModal(`<div class="modal-title">👀 Insider Info</div>
+    <div style="text-align:center;font-size:24px;margin:20px 0">${m.stocks[stockIdx].name}: ${verdict}</div>
+    <div style="text-align:center;color:var(--text-dim)">This is a peek only — the actual roll may differ.<br>Cost: $200 deducted.</div>
+    <div class="modal-actions"><button class="btn-gold" onclick="closeModal();renderMarket();">Got it</button></div>`);
+}
+
+function doSabotageFromPowers(teamIdx) {
+  const m = STATE.market;
+  const team = m.teams[teamIdx];
+  const targetIdx = parseInt(document.getElementById('sabotage-target').value);
+  team.activeThisRound.push({ type: 'sabotage', target: targetIdx });
+  team.powerCardsLeft--;
+  closeModal();
+  renderMarket();
+}
+
+function confirmPowersTeam(teamIdx) {
+  STATE.market.teams[teamIdx].powersConfirmed = true;
+  renderMarket();
+}
+
+function reopenPowersForTeam(teamIdx) {
+  STATE.market.teams[teamIdx].powersConfirmed = false;
+  renderMarket();
+}
+
+// ===== MARKET: NEWS CARD PHASE =====
+function renderMarketNews() {
+  const m = STATE.market;
+  let html = '<div class="news-card-reveal">';
+
+  if (m.currentNewsCard) {
+    html += `<div class="news-card-box">
+      <div class="news-card-label">📰 Breaking News — Round ${m.round}</div>
+      <div class="news-card-text">${m.currentNewsCard}</div>
+    </div>`;
+    html += `<div class="news-card-count">Card ${m.usedNewsCards.length} of ${m.newsCards.length}</div>`;
+  } else {
+    html += '<div style="font-size:24px;color:var(--text-dim)">No news cards remaining</div>';
+  }
+
+  html += '</div>';
+  document.getElementById('market-main').innerHTML = html;
+}
+
+function drawNewsCard() {
+  const m = STATE.market;
+  // Find unused cards
+  const available = m.newsCards.filter((c, i) => !m.usedNewsCards.includes(i));
+  if (available.length === 0) {
+    m.currentNewsCard = null;
+    return;
+  }
+  // Pick a random unused card
+  const availableIndices = m.newsCards.map((c, i) => i).filter(i => !m.usedNewsCards.includes(i));
+  const pickIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+  m.usedNewsCards.push(pickIdx);
+  m.currentNewsCard = m.newsCards[pickIdx];
+}
+
+function renderMarketInvest() {
+  const m = STATE.market;
+  let html = '';
+
+  // Show current news card as a banner if available
+  if (m.currentNewsCard) {
+    html += `<div style="background:linear-gradient(90deg,#2a1a0a,#1a1a2e);border:1px solid var(--gold);border-radius:12px;padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:24px">📰</span>
+      <span style="font-family:var(--font-heading);font-size:18px;color:var(--gold)">${m.currentNewsCard}</span>
+    </div>`;
+  }
+
+  // Stocks overview (compact)
+  html += '<div class="stocks-grid">';
+  m.stocks.forEach((s, i) => {
+    html += `<div class="stock-card">
+      <div class="stock-header">
+        <span class="stock-name">${s.ticker}</span>
+        <span class="stock-type-badge stock-type-${s.type}">${s.type}</span>
+      </div>
+      <div class="stock-price">${fmt(s.price)}</div>
+      <canvas class="stock-sparkline" id="sparkline-${i}"></canvas>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Investment form
+  html += '<div class="invest-section">';
+  html += '<div class="invest-tabs">';
+  m.teams.forEach((t, i) => {
+    const cls = i === marketActiveTeam ? 'active' : (t.confirmed ? 'confirmed' : '');
+    html += `<button class="invest-tab ${cls}" onclick="marketActiveTeam=${i};renderMarket()">${t.name}${t.confirmed ? ' ✓' : ''}</button>`;
+  });
+  html += '</div>';
+
+  const team = m.teams[marketActiveTeam];
+  const investedSoFar = team.investments.reduce((s, o) => s + o.amount, 0) + team.options.reduce((s, o) => s + o.amount, 0);
+  const remaining = team.cash - investedSoFar;
+
+  html += `<div class="team-cash-display">Cash: <span class="team-cash-val">${fmt(team.cash)}</span> | Invested: ${fmt(investedSoFar)} | Remaining: <span class="team-cash-val">${fmt(remaining)}</span></div>`;
+
+  if (!team.confirmed) {
+    html += `<div class="invest-form">
+      <div class="invest-field"><label>Stock</label><select id="invest-stock">
+        ${m.stocks.map((s, i) => `<option value="${i}">${s.ticker} - ${s.name} (${s.type})</option>`).join('')}
+      </select></div>
+      <div class="invest-field"><label>Amount ($)</label><input type="number" id="invest-amount" min="0" step="100" value="1000"></div>
+      <button class="btn-add" onclick="addInvestment()">Add Stock</button>
+    </div>`;
+    html += `<div class="invest-form">
+      <div class="invest-field"><label>Option Stock</label><select id="option-stock">
+        ${m.stocks.map((s, i) => `<option value="${i}">${s.ticker} - ${s.name}</option>`).join('')}
+      </select></div>
+      <div class="invest-field"><label>Type</label><select id="option-type">
+        <option value="call">CALL (bet UP)</option>
+        <option value="put">PUT (bet DOWN)</option>
+      </select></div>
+      <div class="invest-field"><label>Amount ($)</label><input type="number" id="option-amount" min="1000" step="100" value="1000"></div>
+      <button class="btn-add" onclick="addOption()">Add Option</button>
+    </div>`;
+  }
+
+  // Pending orders
+  if (team.investments.length || team.options.length) {
+    html += '<div class="invest-orders"><strong>Orders:</strong>';
+    team.investments.forEach((o, idx) => {
+      const s = m.stocks[o.stockIndex];
+      let label = `${s.ticker} — ${fmt(o.amount)}`;
+      if (o.doubled) label += ' [2x DOUBLED]';
+      if (o.hedged) label += ' [HEDGED]';
+      html += `<div class="order-row"><span>${label}</span>${!team.confirmed ? `<button class="remove-order" onclick="removeInvestment(${idx})">×</button>` : ''}</div>`;
+    });
+    team.options.forEach((o, idx) => {
+      const s = m.stocks[o.stockIndex];
+      html += `<div class="order-row"><span>${o.type.toUpperCase()} on ${s.ticker} — ${fmt(o.amount)}</span>${!team.confirmed ? `<button class="remove-order" onclick="removeOption(${idx})">×</button>` : ''}</div>`;
+    });
+    html += '</div>';
+  }
+
+  // Show reserved powers from pre-news phase
+  const reservedPowers = team.activeThisRound.filter(a => a.reserved && !a.applied);
+  if (reservedPowers.length > 0 && !team.confirmed && team.investments.length > 0) {
+    html += '<div style="margin-top:12px;padding:12px;background:#2a1a0a;border:1px solid var(--gold);border-radius:8px">';
+    html += '<div style="font-size:13px;color:var(--gold);margin-bottom:8px;font-weight:700">🃏 Reserved Powers — assign to an investment:</div>';
+    reservedPowers.forEach((power, pi) => {
+      const label = power.type === 'double' ? '💰 Double Down' : '🛡️ Hedge';
+      html += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span style="font-size:13px">${label} →</span>
+        <select id="assign-power-${pi}" style="font-size:13px;padding:4px">
+          ${team.investments.map((inv, ii) => `<option value="${ii}">${m.stocks[inv.stockIndex].ticker} — ${fmt(inv.amount)}</option>`).join('')}
+        </select>
+        <button class="btn-sm" style="font-size:12px;padding:4px 10px" onclick="assignReservedPower(${pi})">Assign</button>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  if (!team.confirmed) {
+    html += `<div class="invest-actions">
+      <button class="btn-sm" onclick="openPowerCardModal()" ${team.powerCardsLeft <= 0 ? 'disabled' : ''}>🃏 Use Power Card (${team.powerCardsLeft} left)</button>
+      <button class="btn-gold" onclick="confirmTeamInvest()">Confirm ${team.name}</button>
+    </div>`;
+  }
+
+  html += '</div>';
+  document.getElementById('market-main').innerHTML = html;
+
+  // Draw sparklines after render
+  requestAnimationFrame(() => {
+    m.stocks.forEach((s, i) => {
+      drawSparkline(document.getElementById('sparkline-' + i), s.priceHistory);
+    });
+  });
+}
+
+function addInvestment() {
+  const m = STATE.market;
+  const team = m.teams[marketActiveTeam];
+  if (team.confirmed) return;
+  const stockIdx = parseInt(document.getElementById('invest-stock').value);
+  const amount = parseInt(document.getElementById('invest-amount').value);
+  if (!amount || amount <= 0) return;
+  const invested = team.investments.reduce((s, o) => s + o.amount, 0) + team.options.reduce((s, o) => s + o.amount, 0);
+  if (invested + amount > team.cash) { alert('Not enough cash!'); return; }
+  team.investments.push({ stockIndex: stockIdx, amount: amount, doubled: false, hedged: false });
+  renderMarket();
+}
+
+function removeInvestment(idx) {
+  STATE.market.teams[marketActiveTeam].investments.splice(idx, 1);
+  renderMarket();
+}
+
+function addOption() {
+  const m = STATE.market;
+  const team = m.teams[marketActiveTeam];
+  if (team.confirmed) return;
+  const stockIdx = parseInt(document.getElementById('option-stock').value);
+  const type = document.getElementById('option-type').value;
+  const amount = parseInt(document.getElementById('option-amount').value);
+  if (!amount || amount < 1000) { alert('Minimum option: $1,000'); return; }
+  const invested = team.investments.reduce((s, o) => s + o.amount, 0) + team.options.reduce((s, o) => s + o.amount, 0);
+  if (invested + amount > team.cash) { alert('Not enough cash!'); return; }
+  team.options.push({ stockIndex: stockIdx, type: type, amount: amount });
+  renderMarket();
+}
+
+function removeOption(idx) {
+  STATE.market.teams[marketActiveTeam].options.splice(idx, 1);
+  renderMarket();
+}
+
+function confirmTeamInvest() {
+  STATE.market.teams[marketActiveTeam].confirmed = true;
+  // Auto-advance to next unconfirmed team
+  for (let i = 0; i < 4; i++) {
+    const next = (marketActiveTeam + 1 + i) % 4;
+    if (!STATE.market.teams[next].confirmed) { marketActiveTeam = next; break; }
+  }
+  renderMarket();
+}
+
+function assignReservedPower(powerIdx) {
+  const team = STATE.market.teams[marketActiveTeam];
+  const reservedPowers = team.activeThisRound.filter(a => a.reserved && !a.applied);
+  const power = reservedPowers[powerIdx];
+  const selectEl = document.getElementById('assign-power-' + powerIdx);
+  const investIdx = parseInt(selectEl.value);
+
+  if (power.type === 'double') {
+    team.investments[investIdx].doubled = true;
+  } else if (power.type === 'hedge') {
+    team.investments[investIdx].hedged = true;
+  }
+  power.applied = true;
+  renderMarket();
+}
+
+function openPowerCardModal() {
+  const m = STATE.market;
+  const team = m.teams[marketActiveTeam];
+  if (team.powerCardsLeft <= 0) return;
+
+  let html = `<div class="modal-title">🃏 Power Card — ${team.name}</div>`;
+  html += '<div class="power-options">';
+  html += `<button class="power-option" onclick="usePowerCard('insider')">
+    <div><div class="power-name">👀 Insider Info (-$200)</div><div class="power-desc">Pre-roll a stock to see if it goes up or down</div></div>
+  </button>`;
+  html += `<button class="power-option" onclick="usePowerCard('double')">
+    <div><div class="power-name">💰 Double Down</div><div class="power-desc">Double gains AND losses on one of your stock investments</div></div>
+  </button>`;
+  html += `<button class="power-option" onclick="usePowerCard('hedge')">
+    <div><div class="power-name">🛡️ Hedge</div><div class="power-desc">Cap your losses at -10% on one stock investment</div></div>
+  </button>`;
+  html += `<button class="power-option" onclick="usePowerCard('sabotage')">
+    <div><div class="power-name">😈 Sabotage</div><div class="power-desc">Reduce another team's gains by half this round</div></div>
+  </button>`;
+  html += '</div>';
+  html += '<div class="modal-actions"><button class="btn-sm" onclick="closeModal()">Cancel</button></div>';
+  openModal(html);
+}
+
+function usePowerCard(type) {
+  const m = STATE.market;
+  const team = m.teams[marketActiveTeam];
+  closeModal();
+
+  if (type === 'insider') {
+    if (team.cash < 200) { alert('Not enough cash for Insider Info!'); return; }
+    // Pick a stock to peek at
+    let html = `<div class="modal-title">👀 Insider Info</div>`;
+    html += `<div class="modal-field"><label>Which stock?</label><select id="insider-stock">
+      ${m.stocks.map((s, i) => `<option value="${i}">${s.ticker} - ${s.name}</option>`).join('')}
+    </select></div>`;
+    html += `<div class="modal-actions"><button class="btn-gold" onclick="doInsiderInfo()">Peek</button><button class="btn-sm" onclick="closeModal()">Cancel</button></div>`;
+    openModal(html);
+    return;
+  }
+
+  if (type === 'double') {
+    if (team.investments.length === 0) { alert('Add investments first!'); return; }
+    let html = `<div class="modal-title">💰 Double Down</div>`;
+    html += `<div class="modal-field"><label>Which investment?</label><select id="double-idx">
+      ${team.investments.map((inv, i) => `<option value="${i}">${m.stocks[inv.stockIndex].ticker} — ${fmt(inv.amount)}</option>`).join('')}
+    </select></div>`;
+    html += `<div class="modal-actions"><button class="btn-gold" onclick="doDoubleDown()">Apply</button><button class="btn-sm" onclick="closeModal()">Cancel</button></div>`;
+    openModal(html);
+    return;
+  }
+
+  if (type === 'hedge') {
+    if (team.investments.length === 0) { alert('Add investments first!'); return; }
+    let html = `<div class="modal-title">🛡️ Hedge</div>`;
+    html += `<div class="modal-field"><label>Which investment?</label><select id="hedge-idx">
+      ${team.investments.map((inv, i) => `<option value="${i}">${m.stocks[inv.stockIndex].ticker} — ${fmt(inv.amount)}</option>`).join('')}
+    </select></div>`;
+    html += `<div class="modal-actions"><button class="btn-gold" onclick="doHedge()">Apply</button><button class="btn-sm" onclick="closeModal()">Cancel</button></div>`;
+    openModal(html);
+    return;
+  }
+
+  if (type === 'sabotage') {
+    let html = `<div class="modal-title">😈 Sabotage</div>`;
+    html += `<div class="modal-field"><label>Target team</label><select id="sabotage-target">
+      ${m.teams.filter((t, i) => i !== marketActiveTeam).map((t, i) => {
+        const realIdx = i >= marketActiveTeam ? i + 1 : i;
+        return `<option value="${realIdx}">${t.name}</option>`;
+      }).join('')}
+    </select></div>`;
+    html += `<div class="modal-actions"><button class="btn-gold" onclick="doSabotage()">Apply</button><button class="btn-sm" onclick="closeModal()">Cancel</button></div>`;
+    openModal(html);
+    return;
+  }
+}
+
+function doInsiderInfo() {
+  const m = STATE.market;
+  const team = m.teams[marketActiveTeam];
+  const stockIdx = parseInt(document.getElementById('insider-stock').value);
+  const d1 = rollDie(), d2 = rollDie();
+  const sum = d1 + d2;
+  const change = CHANGE_TABLES[m.stocks[stockIdx].type][sum];
+  team.cash -= 200;
+  team.powerCardsLeft--;
+  const verdict = change > 0 ? '📈 GOOD (going UP)' : change < 0 ? '📉 BAD (going DOWN)' : '➡️ FLAT (no change)';
+  closeModal();
+  openModal(`<div class="modal-title">👀 Insider Info</div>
+    <div style="text-align:center;font-size:24px;margin:20px 0">${m.stocks[stockIdx].name}: ${verdict}</div>
+    <div style="text-align:center;color:var(--text-dim)">This is a peek only — the actual roll may differ.<br>Cost: $200 deducted.</div>
+    <div class="modal-actions"><button class="btn-gold" onclick="closeModal();renderMarket();">Got it</button></div>`);
+}
+
+function doDoubleDown() {
+  const team = STATE.market.teams[marketActiveTeam];
+  const idx = parseInt(document.getElementById('double-idx').value);
+  team.investments[idx].doubled = true;
+  team.powerCardsLeft--;
+  closeModal();
+  renderMarket();
+}
+
+function doHedge() {
+  const team = STATE.market.teams[marketActiveTeam];
+  const idx = parseInt(document.getElementById('hedge-idx').value);
+  team.investments[idx].hedged = true;
+  team.powerCardsLeft--;
+  closeModal();
+  renderMarket();
+}
+
+function doSabotage() {
+  const team = STATE.market.teams[marketActiveTeam];
+  const targetIdx = parseInt(document.getElementById('sabotage-target').value);
+  team.activeThisRound.push({ type: 'sabotage', target: targetIdx });
+  team.powerCardsLeft--;
+  closeModal();
+  renderMarket();
+}
+
+// ===== MARKET: DICE ROLL PHASE =====
+function renderMarketRoll() {
+  const m = STATE.market;
+  let html = '<div class="stocks-grid">';
+  m.stocks.forEach((s, i) => {
+    const rolled = s.currentRoll !== null;
+    html += `<div class="stock-card">
+      <div class="stock-header">
+        <span class="stock-name">${s.ticker} — ${s.name}</span>
+        <span class="stock-type-badge stock-type-${s.type}">${s.type}</span>
+      </div>
+      <div class="stock-price">${fmt(s.price)}</div>`;
+    if (rolled) {
+      const d1 = s.currentRoll.d1, d2 = s.currentRoll.d2;
+      html += `<div class="dice-container">${renderDie(d1, false)}${renderDie(d2, false)}<span class="dice-sum">= ${d1+d2}</span></div>`;
+      const changeClass = s.currentChange > 0 ? 'up' : s.currentChange < 0 ? 'down' : 'flat';
+      html += `<div class="stock-change ${changeClass}">${pct(s.currentChange)}</div>`;
+    } else {
+      html += `<div class="dice-container" id="dice-anim-${i}">${renderDie(1, false)}${renderDie(1, false)}</div>`;
+      html += `<button class="stock-roll-btn" onclick="rollStock(${i})">🎲 Roll</button>`;
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+
+  const unrolled = m.stocks.filter(s => s.currentRoll === null).length;
+  if (unrolled > 0) {
+    html += `<div style="text-align:center;margin-top:12px"><button class="btn-gold" onclick="rollAllStocks()">🎲 Roll All Remaining (${unrolled})</button></div>`;
+  }
+
+  document.getElementById('market-main').innerHTML = html;
+}
+
+function rollStock(idx) {
+  const m = STATE.market;
+  if (m.stocks[idx].currentRoll) return;
+  const d1 = rollDie(), d2 = rollDie();
+  const sum = d1 + d2;
+  const change = CHANGE_TABLES[m.stocks[idx].type][sum];
+  m.stocks[idx].currentRoll = { d1, d2 };
+  m.stocks[idx].currentChange = change;
+  renderMarket();
+}
+
+function rollAllStocks() {
+  STATE.market.stocks.forEach((s, i) => {
+    if (!s.currentRoll) rollStock(i);
+  });
+}
+
+// ===== MARKET: RESOLUTION PHASE =====
+function renderMarketResolve() {
+  const m = STATE.market;
+  let html = '<div class="resolution-grid">';
+
+  m.teams.forEach((team, ti) => {
+    // Check if sabotaged
+    let sabotaged = false;
+    m.teams.forEach(t => {
+      t.activeThisRound.forEach(a => {
+        if (a.type === 'sabotage' && a.target === ti) sabotaged = true;
+      });
+    });
+
+    let totalPnL = 0;
+    let rows = '';
+
+    // Stock investments
+    team.investments.forEach(inv => {
+      const stock = m.stocks[inv.stockIndex];
+      let changePct = stock.currentChange / 100;
+      let pnl = inv.amount * changePct;
+      if (inv.doubled) pnl *= 2;
+      if (inv.hedged && pnl < 0) pnl = Math.max(pnl, -inv.amount * 0.1);
+      if (sabotaged && pnl > 0) pnl *= 0.5;
+      totalPnL += pnl;
+      const col = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+      let tags = '';
+      if (inv.doubled) tags += ' [2x]';
+      if (inv.hedged) tags += ' [H]';
+      rows += `<div class="resolution-row"><span>${stock.ticker} ${fmt(inv.amount)}${tags}</span><span style="color:${col}">${pnl >= 0 ? '+' : ''}${fmt(pnl)}</span></div>`;
+    });
+
+    // Options
+    team.options.forEach(opt => {
+      const stock = m.stocks[opt.stockIndex];
+      const change = stock.currentChange;
+      let payout = 0;
+      if (opt.type === 'call' && change > 0) payout = opt.amount * 2;
+      else if (opt.type === 'put' && change < 0) payout = opt.amount * 2;
+      const pnl = payout - opt.amount;
+      if (sabotaged && pnl > 0) totalPnL += pnl * 0.5;
+      else totalPnL += pnl;
+      const col = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+      rows += `<div class="resolution-row"><span>${opt.type.toUpperCase()} ${stock.ticker} ${fmt(opt.amount)}</span><span style="color:${col}">${pnl >= 0 ? '+' : ''}${fmt(pnl)}</span></div>`;
+    });
+
+    if (sabotaged) {
+      rows += `<div class="resolution-row"><span style="color:var(--red)">😈 SABOTAGED — gains halved</span><span></span></div>`;
+    }
+
+    const newCash = Math.max(0, team.cash + totalPnL);
+    const col = totalPnL >= 0 ? 'var(--green)' : 'var(--red)';
+
+    html += `<div class="resolution-card">
+      <div class="resolution-team-name" style="color:${TEAM_COLOR_HEX[ti]}">${team.name}</div>
+      ${rows || '<div class="resolution-row"><span style="color:var(--text-dim)">No investments</span><span>$0</span></div>'}
+      <div class="resolution-total"><span>NET</span><span style="color:${col}">${totalPnL >= 0 ? '+' : ''}${fmt(totalPnL)}</span></div>
+      <div class="resolution-total"><span>TOTAL</span><span>${fmt(newCash)}</span></div>
+    </div>`;
+  });
+
+  html += '</div>';
+  document.getElementById('market-main').innerHTML = html;
+}
+
+function applyMarketResolution() {
+  const m = STATE.market;
+  m.teams.forEach((team, ti) => {
+    let sabotaged = false;
+    m.teams.forEach(t => {
+      t.activeThisRound.forEach(a => {
+        if (a.type === 'sabotage' && a.target === ti) sabotaged = true;
+      });
+    });
+
+    let totalPnL = 0;
+    team.investments.forEach(inv => {
+      const stock = m.stocks[inv.stockIndex];
+      let changePct = stock.currentChange / 100;
+      let pnl = inv.amount * changePct;
+      if (inv.doubled) pnl *= 2;
+      if (inv.hedged && pnl < 0) pnl = Math.max(pnl, -inv.amount * 0.1);
+      if (sabotaged && pnl > 0) pnl *= 0.5;
+      totalPnL += pnl;
+    });
+
+    team.options.forEach(opt => {
+      const stock = m.stocks[opt.stockIndex];
+      const change = stock.currentChange;
+      let payout = 0;
+      if (opt.type === 'call' && change > 0) payout = opt.amount * 2;
+      else if (opt.type === 'put' && change < 0) payout = opt.amount * 2;
+      const pnl = payout - opt.amount;
+      if (sabotaged && pnl > 0) totalPnL += pnl * 0.5;
+      else totalPnL += pnl;
+    });
+
+    team.cash = Math.max(0, team.cash + totalPnL);
+    team.cashHistory.push(team.cash);
+  });
+
+  // Update stock prices
+  m.stocks.forEach(s => {
+    s.price = Math.max(1, s.price * (1 + s.currentChange / 100));
+    s.priceHistory.push(s.price);
+  });
+}
+
+function marketNextPhase() {
+  const m = STATE.market;
+  const hasNews = m.newsCards.length > 0;
+
+  if (m.phase === 'powers') {
+    // Draw a news card and move to news phase
+    drawNewsCard();
+    m.phase = 'news';
+  } else if (m.phase === 'news') {
+    m.phase = 'invest';
+  } else if (m.phase === 'invest') {
+    m.phase = 'roll';
+  } else if (m.phase === 'roll') {
+    applyMarketResolution();
+    m.phase = 'resolve';
+  } else if (m.phase === 'resolve') {
+    if (m.round >= STATE.maxRounds) {
+      showGameOver(m.teams);
+      return;
+    }
+    m.round++;
+    m.phase = hasNews ? 'powers' : 'invest';
+    m.currentNewsCard = null;
+    // Reset round state
+    m.stocks.forEach(s => { s.currentRoll = null; s.currentChange = null; });
+    m.teams.forEach(t => {
+      t.investments = [];
+      t.options = [];
+      t.activeThisRound = [];
+      t.confirmed = false;
+      t.powersConfirmed = false;
+    });
+    marketActiveTeam = 0;
+  }
+  renderMarket();
+}
+
+function marketPrevPhase() {
+  const m = STATE.market;
+  if (m.phase === 'roll') {
+    m.phase = 'invest';
+    m.stocks.forEach(s => { s.currentRoll = null; s.currentChange = null; });
+  }
+  renderMarket();
+}
+
+function triggerMarketChaos(type) {
+  closeChaosMenus();
+  const m = STATE.market;
+  if (type === 'crash') {
+    m.stocks.forEach(s => {
+      s.price = Math.max(1, s.price * 0.6);
+      s.priceHistory.push(s.price);
+    });
+    showChaosOverlay('MARKET CRASH', 'All stocks down 40%!', 'crash');
+  } else if (type === 'bull') {
+    m.stocks.forEach(s => {
+      s.price = s.price * 1.2;
+      s.priceHistory.push(s.price);
+    });
+    showChaosOverlay('BULL RUN', 'All stocks up 20%!', 'bull');
+  }
+  saveState();
+  setTimeout(() => renderMarket(), 100);
+}
+
+// ============================
+// ===== HEIST GAME ===========
+// ============================
+function renderHeist() {
+  const h = STATE.heist;
+  document.getElementById('heist-round').textContent = `ROUND ${h.round} / ${STATE.maxRounds}`;
+  const phaseNames = { strategy: 'STRATEGY PHASE', reveal: 'REVEAL PHASE', resolve: 'RESOLUTION' };
+  document.getElementById('heist-phase').textContent = phaseNames[h.phase];
+
+  renderHeistMain();
+
+  // Sidebar
+  let sidebar = renderLeaderboard(h.teams, 'heist-sidebar');
+  sidebar += '<div style="margin-top:12px"><div class="cards-section-title">Cards Remaining</div>';
+  h.teams.forEach((t, i) => {
+    sidebar += `<div class="cards-row"><span style="color:${TEAM_COLOR_HEX[i]}">${t.name}</span><span></span></div>`;
+    sidebar += `<div class="cards-row" style="padding-left:12px"><span>Safe uses</span><span class="val">${t.safeUsesLeft}</span></div>`;
+    sidebar += `<div class="cards-row" style="padding-left:12px"><span>Defend uses</span><span class="val">${t.defendUsesLeft}</span></div>`;
+    sidebar += `<div class="cards-row" style="padding-left:12px"><span>Trump cards</span><span class="val">${t.trumpCardsLeft}</span></div>`;
+  });
+  sidebar += '</div>';
+  document.getElementById('heist-sidebar').innerHTML = sidebar;
+
+  // Bottom button
+  const btn = document.getElementById('heist-action-btn');
+  if (h.phase === 'strategy') {
+    const allSet = h.teams.every(t => t.action !== null);
+    btn.disabled = !allSet;
+    btn.textContent = '🎭 REVEAL ALL';
+    btn.onclick = heistReveal;
+  } else if (h.phase === 'reveal') {
+    btn.disabled = false;
+    btn.textContent = 'Resolve Round →';
+    btn.onclick = heistResolve;
+  } else {
+    btn.disabled = false;
+    btn.textContent = h.round >= STATE.maxRounds ? 'End Game' : 'Next Round →';
+    btn.onclick = heistNextRound;
+  }
+  saveState();
+}
+
+function renderHeistMain() {
+  const h = STATE.heist;
+  let html = '<div class="heist-teams-grid">';
+
+  h.teams.forEach((t, i) => {
+    const borderColor = t.action !== null ? TEAM_COLOR_HEX[i] : 'var(--card-border)';
+    html += `<div class="heist-team-card" style="border-color:${borderColor}">
+      <div class="heist-team-name" style="color:${TEAM_COLOR_HEX[i]}">${t.name}</div>
+      <div class="heist-team-cash">${fmt(t.cash)}</div>`;
+
+    if (h.phase === 'strategy') {
+      if (t.action !== null) {
+        html += `<div class="heist-action-badge set">🔒 Action Set</div>`;
+        html += `<button class="btn-sm" onclick="openHeistModal(${i})">Change</button>`;
+      } else {
+        html += `<button class="heist-set-btn" onclick="openHeistModal(${i})">Set Action</button>`;
+      }
+    } else {
+      // Revealed state
+      if (t.revealed || h.phase === 'resolve') {
+        const actionLabels = {
+          safe: '🏦 SAFE (+$300)',
+          risk: '🎲 RISK',
+          heist: '🎭 HEIST',
+          defend: '🛡️ DEFEND'
+        };
+        let label = actionLabels[t.action.type] || t.action.type;
+        if (t.action.type === 'heist') {
+          label += ' → ' + h.teams[t.action.target].name;
+        }
+        if (t.activeTrump) {
+          const trumpLabels = { doubleHeist: '⚔️ Double Heist', immunity: '🛡️ Immunity', forceReveal: '👁️ Force Reveal' };
+          label += ' | ' + (trumpLabels[t.activeTrump] || t.activeTrump);
+        }
+        html += `<div class="heist-action-badge revealed" style="background:${TEAM_COLOR_HEX[i]}33;color:${TEAM_COLOR_HEX[i]}">${label}</div>`;
+
+        if (h.phase === 'resolve' && t.roundResult) {
+          const col = t.roundResult >= 0 ? 'var(--green)' : 'var(--red)';
+          html += `<div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:${col}">${t.roundResult >= 0 ? '+' : ''}${fmt(t.roundResult)}</div>`;
+        }
+      } else {
+        html += `<div class="heist-action-badge">❓ Hidden</div>`;
+      }
+    }
+
+    html += '</div>';
+  });
+
+  html += '</div>';
+  document.getElementById('heist-main').innerHTML = html;
+}
+
+function openHeistModal(teamIdx) {
+  const h = STATE.heist;
+  const team = h.teams[teamIdx];
+  const existing = team.action;
+
+  let html = `<div class="modal-title" style="color:${TEAM_COLOR_HEX[teamIdx]}">${team.name} — Choose Action</div>`;
+
+  html += '<div class="modal-field"><label>Action</label><select id="heist-action-select" onchange="heistActionChanged()">';
+  const canSafe = team.safeUsesLeft > 0;
+  const canDefend = team.defendUsesLeft > 0;
+  html += `<option value="safe" ${!canSafe ? 'disabled' : ''}>🏦 SAFE +$300 ${!canSafe ? '(no uses left)' : `(${team.safeUsesLeft} left)`}</option>`;
+  html += `<option value="risk">🎲 RISK (dice roll)</option>`;
+  html += `<option value="heist">🎭 HEIST (steal $500)</option>`;
+  html += `<option value="defend" ${!canDefend ? 'disabled' : ''}>🛡️ DEFEND ${!canDefend ? '(no uses left)' : `(${team.defendUsesLeft} left)`}</option>`;
+  html += '</select></div>';
+
+  html += `<div class="modal-field" id="heist-target-field" style="display:none"><label>Heist Target</label><select id="heist-target-select">`;
+  h.teams.forEach((t, i) => {
+    if (i !== teamIdx) html += `<option value="${i}">${t.name}</option>`;
+  });
+  html += '</select></div>';
+
+  // Second heist target for Double Heist trump
+  html += `<div class="modal-field" id="heist-target2-field" style="display:none"><label>Second Heist Target</label><select id="heist-target2-select">`;
+  h.teams.forEach((t, i) => {
+    if (i !== teamIdx) html += `<option value="${i}">${t.name}</option>`;
+  });
+  html += '</select></div>';
+
+  if (team.trumpCardsLeft > 0) {
+    html += `<div class="modal-field"><label>Trump Card (optional)</label><select id="heist-trump-select">
+      <option value="">None</option>
+      <option value="doubleHeist">⚔️ Double Heist (attack 2 teams)</option>
+      <option value="immunity">🛡️ Immunity (can't be robbed, -$200)</option>
+      <option value="forceReveal">👁️ Force Reveal (pick team to expose)</option>
+    </select></div>`;
+    html += `<div class="modal-field" id="force-reveal-target-field" style="display:none"><label>Force Reveal Target</label><select id="force-reveal-target">`;
+    h.teams.forEach((t, i) => {
+      if (i !== teamIdx) html += `<option value="${i}">${t.name}</option>`;
+    });
+    html += '</select></div>';
+  }
+
+  html += '<div class="modal-actions">';
+  html += `<button class="btn-gold" onclick="confirmHeistAction(${teamIdx})">Confirm</button>`;
+  html += `<button class="btn-sm" onclick="closeModal()">Cancel</button>`;
+  html += '</div>';
+
+  openModal(html);
+
+  // Restore existing selection if editing
+  if (existing) {
+    document.getElementById('heist-action-select').value = existing.type;
+    heistActionChanged();
+    if (existing.target !== undefined) {
+      document.getElementById('heist-target-select').value = existing.target;
+    }
+  }
+}
+
+function heistActionChanged() {
+  const val = document.getElementById('heist-action-select').value;
+  const targetField = document.getElementById('heist-target-field');
+  targetField.style.display = val === 'heist' ? 'flex' : 'none';
+}
+
+function confirmHeistAction(teamIdx) {
+  const h = STATE.heist;
+  const team = h.teams[teamIdx];
+  const actionType = document.getElementById('heist-action-select').value;
+
+  if (actionType === 'safe' && team.safeUsesLeft <= 0) { alert('No safe uses left!'); return; }
+  if (actionType === 'defend' && team.defendUsesLeft <= 0) { alert('No defend uses left!'); return; }
+
+  const action = { type: actionType };
+  if (actionType === 'heist') {
+    action.target = parseInt(document.getElementById('heist-target-select').value);
+  }
+
+  // Trump card
+  const trumpSelect = document.getElementById('heist-trump-select');
+  let trump = trumpSelect ? trumpSelect.value : '';
+  if (trump && team.trumpCardsLeft <= 0) { alert('No trump cards left!'); return; }
+
+  if (trump === 'doubleHeist') {
+    if (actionType !== 'heist') { alert('Double Heist only works with Heist action!'); return; }
+    const target2 = parseInt(document.getElementById('heist-target2-select')?.value);
+    action.target2 = target2;
+  }
+
+  if (trump === 'immunity' && team.cash < 200) { alert('Not enough cash for Immunity!'); return; }
+
+  team.action = action;
+  team.activeTrump = trump || null;
+  if (trump) team.trumpCardsLeft--;
+
+  closeModal();
+  renderHeist();
+}
+
+function heistReveal() {
+  const h = STATE.heist;
+  h.phase = 'reveal';
+
+  // Handle Force Reveals first
+  h.teams.forEach(t => {
+    if (t.activeTrump === 'forceReveal') {
+      const targetIdx = parseInt(document.getElementById('force-reveal-target')?.value || 0);
+      h.teams[targetIdx].revealed = true;
+    }
+  });
+
+  // Sequential reveal animation
+  let delay = 0;
+  h.teams.forEach((t, i) => {
+    if (!t.revealed) {
+      setTimeout(() => {
+        t.revealed = true;
+        renderHeist();
+      }, delay);
+      delay += 800;
+    }
+  });
+
+  renderHeist();
+}
+
+function heistResolve() {
+  const h = STATE.heist;
+  h.phase = 'resolve';
+
+  h.teams.forEach(t => t.roundResult = 0);
+
+  // Apply immunity costs
+  h.teams.forEach(t => {
+    if (t.activeTrump === 'immunity') {
+      t.cash -= 200;
+      t.immunityActive = true;
+      t.roundResult -= 200;
+    }
+  });
+
+  // Process SAFE
+  h.teams.forEach(t => {
+    if (t.action.type === 'safe') {
+      t.cash += 300;
+      t.safeUsesLeft--;
+      t.roundResult += 300;
+    }
+  });
+
+  // Process RISK
+  h.teams.forEach(t => {
+    if (t.action.type === 'risk') {
+      const sum = roll2d6();
+      const payout = HEIST_RISK_TABLE[sum];
+      t.cash = Math.max(0, t.cash + payout);
+      t.roundResult += payout;
+    }
+  });
+
+  // Process DEFEND
+  h.teams.forEach(t => {
+    if (t.action.type === 'defend') {
+      t.defendUsesLeft--;
+    }
+  });
+
+  // Process HEIST
+  const stealAmount = h.doubleTroubleActive ? 1000 : 500;
+  h.teams.forEach((t, i) => {
+    if (t.action.type === 'heist') {
+      const targetIdx = t.action.target;
+      const target = h.teams[targetIdx];
+      const defended = target.action.type === 'defend' || target.immunityActive;
+
+      if (!defended) {
+        const stolen = Math.min(stealAmount, target.cash);
+        target.cash -= stolen;
+        t.cash += stolen;
+        t.roundResult += stolen;
+        target.roundResult -= stolen;
+      }
+
+      // Double heist second target
+      if (t.activeTrump === 'doubleHeist' && t.action.target2 !== undefined) {
+        const target2Idx = t.action.target2;
+        const target2 = h.teams[target2Idx];
+        const defended2 = target2.action.type === 'defend' || target2.immunityActive;
+        if (!defended2) {
+          const stolen2 = Math.min(stealAmount, target2.cash);
+          target2.cash -= stolen2;
+          t.cash += stolen2;
+          t.roundResult += stolen2;
+          target2.roundResult -= stolen2;
+        }
+      }
+    }
+  });
+
+  // Ensure no negative cash
+  h.teams.forEach(t => { t.cash = Math.max(0, t.cash); t.cashHistory.push(t.cash); });
+
+  h.doubleTroubleActive = false;
+  renderHeist();
+}
+
+function heistNextRound() {
+  const h = STATE.heist;
+  if (h.round >= STATE.maxRounds) {
+    showGameOver(h.teams);
+    return;
+  }
+  h.round++;
+  h.phase = 'strategy';
+  h.teams.forEach(t => {
+    t.action = null;
+    t.activeTrump = null;
+    t.immunityActive = false;
+    t.revealed = false;
+    t.roundResult = 0;
+  });
+  renderHeist();
+}
+
+function heistAction() {
+  const h = STATE.heist;
+  if (h.phase === 'strategy') heistReveal();
+  else if (h.phase === 'reveal') heistResolve();
+  else heistNextRound();
+}
+
+function triggerHeistChaos(type) {
+  closeChaosMenus();
+  const h = STATE.heist;
+
+  if (type === 'double') {
+    h.doubleTroubleActive = true;
+    showChaosOverlay('DOUBLE TROUBLE', 'All heists steal DOUBLE this round!', 'crash');
+  } else if (type === 'audit') {
+    let maxCash = -1, richest = -1;
+    h.teams.forEach((t, i) => { if (t.cash > maxCash) { maxCash = t.cash; richest = i; } });
+    h.teams[richest].cash = Math.max(0, h.teams[richest].cash - 500);
+    showChaosOverlay('AUDIT', `${h.teams[richest].name} pays $500 tax!`, 'crash');
+  } else if (type === 'underdog') {
+    let minCash = Infinity, poorest = -1;
+    h.teams.forEach((t, i) => { if (t.cash < minCash) { minCash = t.cash; poorest = i; } });
+    h.teams[poorest].cash += 500;
+    showChaosOverlay('UNDERDOG BOOST', `${h.teams[poorest].name} gets $500!`, 'bull');
+  } else if (type === 'tariff') {
+    h.teams.forEach(t => { t.cash = Math.max(0, t.cash - 500); });
+    showChaosOverlay('TARIFF', 'All teams pay $500!', 'crash');
+  } else if (type === 'grant') {
+    h.teams.forEach(t => { t.cash += 300; });
+    showChaosOverlay('GRANT', 'All teams receive $300!', 'bull');
+  }
+  saveState();
+  setTimeout(() => renderHeist(), 100);
+}
+
+// ===== GAME OVER =====
+function showGameOver(teams) {
+  const sorted = teams.map((t, i) => ({ ...t, idx: i })).sort((a, b) => b.cash - a.cash);
+  const colors = ['var(--gold)', '#c0c0c0', '#cd7f32', 'var(--text-dim)'];
+  const heights = [200, 160, 130, 100];
+
+  let html = '';
+  // Show in podium order: 2nd, 1st, 3rd, 4th
+  const order = [1, 0, 2, 3];
+  order.forEach(rank => {
+    if (rank >= sorted.length) return;
+    const t = sorted[rank];
+    html += `<div class="podium-place">
+      <div class="podium-name" style="color:${TEAM_COLOR_HEX[t.idx]}">${t.name}</div>
+      <div class="podium-cash">${fmt(t.cash)}</div>
+      <div class="podium-bar" style="height:${heights[rank]}px;background:${colors[rank]}">
+        <div class="podium-rank">#${rank + 1}</div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('podium').innerHTML = html;
+  showScreen('gameover');
+  clearSave();
+}
+
+// ===== INIT =====
+function init() {
+  const hasSave = loadState();
+  if (hasSave && (STATE.market || STATE.heist)) {
+    document.getElementById('btn-resume').style.display = 'block';
+  }
+  // Pre-fill team names from state
+  STATE.teams.forEach((t, i) => {
+    document.getElementById('team-name-' + i).value = t.name === 'Team ' + (i+1) ? '' : t.name;
+  });
+  // News file preview
+  document.getElementById('news-file').addEventListener('change', function() {
+    if (this.files.length > 0) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = e.target.result.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+        document.getElementById('news-preview').innerHTML =
+          `<span style="color:var(--green)">✓ ${lines.length} news cards loaded</span>`;
+      };
+      reader.readAsText(this.files[0]);
+    }
+  });
+}
+
+// Close chaos menus on outside click
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.chaos-dropdown')) closeChaosMenus();
+});
+
+init();
+</script>
+</body>
+</html>
