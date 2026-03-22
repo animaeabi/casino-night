@@ -993,6 +993,54 @@ select { cursor: pointer; }
   color: var(--gold);
   font-weight: 700;
 }
+
+/* ===== Mobile / iOS Safari ===== */
+/* Fix iOS Safari 100vh bug */
+html, body, #app {
+  height: -webkit-fill-available;
+}
+html { height: 100%; }
+body, #app {
+  min-height: 100%;
+  min-height: -webkit-fill-available;
+}
+
+@media (max-width: 700px) {
+  .menu-screen { gap: 24px; padding: 24px 16px; }
+  .menu-title { font-size: 48px; }
+  .menu-subtitle { font-size: 15px; margin-top: -12px; }
+  .menu-cards { flex-direction: column; gap: 16px; width: 100%; }
+  .menu-card { width: 100%; height: auto; padding: 24px 16px; }
+
+  .setup-screen { gap: 20px; padding: 20px 16px; justify-content: flex-start; padding-top: 40px; overflow-y: auto; }
+  .setup-title { font-size: 32px; }
+  .setup-form { width: 100%; }
+
+  .game-body { grid-template-columns: 1fr; }
+  .game-sidebar { display: none; }
+  .game-header { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+  .game-header-left { gap: 8px; }
+  .game-round { font-size: 14px; }
+
+  .modal-box { min-width: unset; width: calc(100vw - 32px); padding: 20px 16px; max-height: 85vh; overflow-y: auto; }
+
+  .heist-setup-form, .heist-form { width: 100%; }
+  .heist-teams-grid { grid-template-columns: 1fr !important; }
+
+  .powers-team-grid { grid-template-columns: 1fr; }
+
+  .score-grid { grid-template-columns: 1fr 1fr !important; }
+  .winner-screen { padding: 32px 20px; }
+  .winner-title { font-size: 42px; }
+
+  /* Prevent horizontal scroll */
+  .screen { overflow-x: hidden; }
+  .game-main { padding: 12px; overflow-x: hidden; }
+
+  /* Larger touch targets */
+  button { min-height: 44px; }
+  input, select { min-height: 44px; }
+}
 </style>
 </head>
 <body>
